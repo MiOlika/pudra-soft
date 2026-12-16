@@ -10,6 +10,7 @@ docs/ (папку публикации GitHub Pages) и полностью пе�
 """
 
 import datetime
+import hashlib
 import html
 import json
 import re
@@ -18,6 +19,7 @@ import sys
 from pathlib import Path
 
 SITE = Path(__file__).resolve().parent
+STYLE_VERSION = hashlib.sha256((SITE / 'src' / 'style.css').read_bytes()).hexdigest()[:12]
 OUT = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else SITE.parent / 'docs'
 DOMAIN = 'https://pudra-soft.ru'
 GITHUB = 'https://github.com/MiOlika/'
@@ -200,7 +202,7 @@ def json_ld(data):
 def render_head(lang, title, description, slug=None, schemas=(), preload=None):
     page = PAGE[lang]
     url = DOMAIN + page_url(lang, slug)
-    preload_tag = f'<link rel="preload" as="image" href="/images/dark/{preload}">' if preload else ''
+    preload_tag = f'<link rel="preload" as="image" href="/images/{preload}">' if preload else ''
     return f'''<!DOCTYPE html>
 <html lang="{lang}" data-theme="dark">
 <head>
@@ -234,7 +236,7 @@ def render_head(lang, title, description, slug=None, schemas=(), preload=None):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/style.css?v={STYLE_VERSION}">
 {preload_tag}
 {chr(10).join(json_ld(item) for item in schemas)}
 </head>
@@ -274,6 +276,11 @@ def render_header(lang, s, slug=None):
 
 def render_hero(s):
     return f'''<section class="hero">
+<div class="hero-scene">
+<div class="hero-figure">
+<img class="hero-mascot" src="/images/spong.webp" width="1122" height="1402" alt="{esc(s['mascotLabel'])}" fetchpriority="high">
+</div>
+</div>
 <div class="wrap hero-grid">
 <div>
 <h1>{esc(s['heroTitle'])}</h1>
@@ -284,7 +291,6 @@ def render_hero(s):
 </div>
 <p class="hero-badge">{esc(s['heroBadge'])}</p>
 </div>
-{img('mascot.webp', s['mascotLabel'], 'hero-art', size=(1000, 1000), lazy=False)}
 </div>
 </section>
 '''
@@ -439,7 +445,7 @@ def render_about(s):
 <ul class="steps">{steps}</ul>
 <a class="btn btn-outline" href="#products">{icon('apps')}{esc(s['heroActionProducts'])}</a>
 </div>
-{img('mascot.webp', s['mascotLabel'], 'about-art', size=(1000, 1000))}
+{img('spong-studio.svg', s['mascotLabel'], 'about-art', size=(1374, 1145))}
 </div>
 </div>
 </div>
@@ -496,6 +502,10 @@ def render_partners(s):
 {img('scan_soft_logo.webp', s['partnerScanSoftName'], size=(68, 68))}
 <span><strong>{esc(s['partnerScanSoftName'])}</strong><span class="partner-site">scan-soft.ru</span><span>{esc(s['partnerScanSoftDescription'])}</span></span>
 </a>
+<a class="partner-card" href="https://vk.ru/gorlitsasnz" target="_blank" rel="noopener">
+<img class="gorlitsa-logo" src="/images/gorlitsa.png" alt="" width="68" height="68" loading="lazy" decoding="async">
+<span><strong>{esc(s['partnerGorlitsaName'])}</strong><span class="partner-site">vk.ru/gorlitsasnz</span><span>{esc(s['partnerGorlitsaDescription'])}</span></span>
+</a>
 </div>
 </div>
 </section>
@@ -548,7 +558,7 @@ def render_home(lang):
     page = PAGE[lang]
     schemas = [organization_schema()] + [app_schema(app, s, lang) for app in APPS]
     head = render_head(lang, 'Pudra Soft', page['description'], schemas=schemas,
-                       preload='mascot.webp')
+                       preload='spong.webp')
     return head + '<body>\n' + icon_sprite() + body + render_scripts(s)
 
 

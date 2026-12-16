@@ -1,34 +1,34 @@
-/* Pudra Soft. Цвета тем повторяют прежнюю тему Flutter (app_theme.dart). */
+/* Pudra Soft. Палитры тёмной и светлой тем. */
 
 :root {
   color-scheme: dark;
-  --bg: #1c1430;
-  --ink: #f3ecff;
-  --muted: #c9bbdf;
-  --outline: #ab9cc4;
-  --primary: #cfa8ff;
-  --on-primary: #2a1550;
-  --border: #4a3a68;
-  --outline-variant: #4d3f6e;
-  --surface-low: #241a3c;
-  --surface-lowest: #17102a;
-  --icon-tile: #3f2e66;
-  --glow: rgba(0, 0, 0, 0.2);
-  --shadow: rgba(0, 0, 0, 0.33);
-  --window-bar: #32264f;
-  --window-bg: #211735;
-  --logo-bg: #f5f0fc;
-  --footer-text: #d9c9ee;
-  --hero-gradient: linear-gradient(135deg, #1c1430, #2a1b4a, #38193f);
-  --card-gradient: linear-gradient(135deg, #261b40, #2e2150, #2f1c40);
-  --soft-gradient: linear-gradient(135deg, #2a1f45, #32264f);
-  --frame-gradient: linear-gradient(135deg, #5a2c55, #47306f, #4d2e5c);
-  --cta-gradient: linear-gradient(90deg, #4b2482, #6a34ab, #8344b8);
-  --footer-gradient: linear-gradient(135deg, #150e26, #2b1a4b);
-  --blog-1: #3e2c66;
-  --blog-2: #532a4c;
-  --blog-3: #2c3766;
-  --blog-4: #3a2e6b;
+  --bg: #170e37;
+  --ink: #f8f5ff;
+  --muted: #cec4eb;
+  --outline: #b4a4dc;
+  --primary: #d7b6ff;
+  --on-primary: #271046;
+  --border: #493479;
+  --outline-variant: #554085;
+  --surface-low: #23154b;
+  --surface-lowest: #120a2c;
+  --icon-tile: #3e2476;
+  --glow: rgba(126, 67, 235, .15);
+  --shadow: rgba(9, 3, 32, .38);
+  --window-bar: #332063;
+  --window-bg: #1b103d;
+  --logo-bg: #f4edff;
+  --footer-text: #ddd1fa;
+  --hero-gradient: linear-gradient(125deg, #18102c, #251044 60%, #321565);
+  --card-gradient: linear-gradient(135deg, #261650, #301962 56%, #371950);
+  --soft-gradient: linear-gradient(135deg, #25154f, #302061);
+  --frame-gradient: linear-gradient(135deg, #612d82, #47278b, #692a79);
+  --cta-gradient: linear-gradient(110deg, #391581, #6122ae 55%, #8528a8);
+  --footer-gradient: linear-gradient(125deg, #110929, #210e4d 70%, #301259);
+  --blog-1: #442383;
+  --blog-2: #602462;
+  --blog-3: #283778;
+  --blog-4: #392774;
   --accent-doska: #d08fd6;
   --accent-time-filler: #00b894;
   --accent-clip-ink: #6c9eff;
@@ -56,7 +56,7 @@
   --window-bg: #f5f0fc;
   --logo-bg: #ffffff;
   --footer-text: #e7d7f8;
-  --hero-gradient: linear-gradient(135deg, #fff8fc, #f0e6ff, #ffe6f2);
+  --hero-gradient: linear-gradient(125deg, #fffaff, #f4f0ff 48%, #ddd8ff);
   --card-gradient: linear-gradient(135deg, #faf4ff, #f0e3ff, #fff4fa);
   --soft-gradient: linear-gradient(135deg, #ffffff, #f5eaff);
   --frame-gradient: linear-gradient(135deg, #ffd8ee, #e5d2ff, #f9eafb);
@@ -142,6 +142,7 @@ h1, h2, h3, p { margin: 0; }
 section[id] { scroll-margin-top: 80px; }
 
 .section { padding-top: 80px; }
+#products.section { padding-top: clamp(32px, 4vw, 48px); }
 
 .eyebrow {
   text-align: center;
@@ -350,23 +351,44 @@ section[id] { scroll-margin-top: 80px; }
 
 /* Главный экран */
 
-.hero { background: var(--hero-gradient); }
-
-.hero-grid {
-  display: grid;
-  grid-template-columns: 10fr 11fr;
-  align-items: center;
-  gap: 35px;
-  padding-top: 56px;
-  padding-bottom: 56px;
+.hero {
+  --primary: #d7b6ff;
+  --on-primary: #271046;
+  --muted: #e4d7fb;
+  --hero-art: url("/images/dark/hero-circuit.webp");
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: #fff;
+  background: var(--hero-gradient);
 }
 
+:root[data-theme="light"] .hero {
+  --primary: #6935b3;
+  --on-primary: white;
+  --muted: #514269;
+  --hero-art: url("/images/light/hero-circuit.webp");
+  color: #281947;
+}
+
+.hero-grid {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  min-height: clamp(460px, 38vw, 610px);
+  padding-block: 46px;
+}
+
+.hero-grid > div { width: 46%; }
+
 .hero h1 {
-  font-size: 52px;
+  font-size: clamp(34px, 3.8vw, 52px);
+  font-weight: 600;
   line-height: 1.08;
-  font-weight: 500;
-  letter-spacing: -1px;
+  letter-spacing: -.035em;
   white-space: pre-line;
+  text-wrap: balance;
 }
 
 .hero-lead {
@@ -390,19 +412,181 @@ section[id] { scroll-margin-top: 80px; }
   color: var(--muted);
 }
 
-.hero-art {
+.hero-scene {
+  position: absolute;
+  top: 0;
+  left: calc(50% + min(17vw, 270px));
+  transform: translateX(-50%);
+  width: min(67%, 1060px);
+  height: 100%;
+  background: var(--hero-art) center / 100% 100% no-repeat;
+  mask-image: linear-gradient(90deg, transparent, #0003 16%, black 37%, black 99%, transparent);
+  pointer-events: none;
+}
+
+.hero-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 86%, #1f103b88);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-scene::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: url("/images/hero-lights.svg") center / 100% 100% no-repeat;
+    mix-blend-mode: screen;
+  }
+
+  :root[data-theme="light"] .hero-scene::before { mix-blend-mode: normal; opacity: .72; }
+}
+
+.hero-figure {
+  position: absolute;
+  left: 54%;
+  top: 48%;
+  transform: translate(-50%, -50%);
+  height: 85%;
+  aspect-ratio: 1122 / 1402;
+  isolation: isolate;
+}
+
+.hero-figure::before, .hero-figure::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+}
+
+.hero-figure::before {
+  inset: 0 -7%;
+  background: radial-gradient(ellipse, #ff97eb77, transparent 71%);
+}
+
+.hero-figure::after {
+  bottom: -2%;
+  left: 21%;
+  width: 44%;
+  height: 6%;
+  background: radial-gradient(ellipse, #180435c4, transparent 69%);
+}
+
+.hero-mascot {
   width: 100%;
-  height: 430px;
-  object-fit: cover;
-  border-radius: 36px;
-  box-shadow: 0 0 36px var(--glow);
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 13px #20034073);
+}
+
+:root[data-theme="light"] .hero-mascot { filter: drop-shadow(0 8px 11px #67348c28); }
+:root[data-theme="light"] .hero-figure::after { opacity: .42; }
+:root[data-theme="light"] .hero-scene::after { background: linear-gradient(transparent 85%, #f3edff60); }
+
+@media (min-width: 1580px) {
+  .hero-scene { mask-image: linear-gradient(90deg, transparent, black 35%, black 85%, transparent); }
+}
+
+.hero {
+  --hero-panorama: url("/images/dark/hero-wide.webp");
+  --hero-extension: url("/images/dark/hero-wide-left.webp");
+  --hero-panorama-bg: #100829;
+  --hero-tint-top: #170e3714;
+  --hero-tint-wide: #170e3740;
+  --hero-tint-narrow: #170e3766;
+}
+
+:root[data-theme="light"] .hero {
+  --hero-panorama: url("/images/light/hero-wide.webp");
+  --hero-extension: url("/images/light/hero-wide-left.webp");
+  --hero-panorama-bg: #e1defb;
+  --hero-tint-top: #fffaff14;
+  --hero-tint-wide: #fffaff40;
+  --hero-tint-narrow: #fffaff66;
+}
+
+/* Панорама 3:1. Продолжение справа занимает свободное место за пределами контента. */
+@media (min-width: 1200px) {
+  :root[data-theme] .hero {
+    --hero-art: var(--hero-panorama);
+    background: var(--hero-panorama-bg);
+  }
+
+  /* Левая часть следует за шириной экрана и плавно переходит в основную сцену. */
+  :root[data-theme] .hero::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: calc(50% + 150px);
+    pointer-events: none;
+    background:
+      linear-gradient(180deg, var(--hero-tint-top), var(--hero-tint-wide) 72%, transparent 92%),
+      var(--hero-extension) left center / 100% 100% no-repeat;
+    mask-image: linear-gradient(90deg, black calc(100% - 195px), transparent 100%);
+  }
+
+  :root[data-theme] .hero-grid {
+    min-height: clamp(460px, 38vw, 500px);
+  }
+
+  :root[data-theme] .hero-scene {
+    left: calc(50% - 200px);
+    transform: none;
+    width: clamp(1380px, 114vw, 1500px);
+    mask-image: linear-gradient(90deg, transparent, #0003 10%, black 23%, black 84%, transparent);
+  }
+
+  /* Первые 59,6% панорамы соответствуют исходной области анимации. */
+  :root[data-theme] .hero-scene::before {
+    right: 40.4%;
+  }
+
+  :root[data-theme] .hero-figure {
+    left: 32.2%;
+  }
+}
+
+/* Продолжение панорамы под текстом на небольших экранах. */
+@media (width < 1200px) {
+  :root[data-theme] .hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 60%;
+    pointer-events: none;
+    background:
+      linear-gradient(180deg, var(--hero-tint-top), var(--hero-tint-narrow) 74%, transparent 93%),
+      var(--hero-extension) left bottom / 100% 100% no-repeat;
+    mask-image: linear-gradient(90deg, black 68%, transparent 100%);
+  }
 }
 
 @media (max-width: 839px) {
-  .hero-grid { grid-template-columns: 1fr; gap: 30px; padding-top: 32px; padding-bottom: 32px; }
-  .hero h1 { font-size: 36px; letter-spacing: -0.5px; }
-  .hero-art { height: 300px; border-radius: 28px; }
+  :root[data-theme] .hero::before {
+    width: 100%;
+    bottom: 56vw;
+    background-size: 100% 100%, auto 100%;
+    mask-image: linear-gradient(180deg, black 78%, transparent 100%);
+  }
 }
+
+@media (max-width: 839px) {
+  .hero { display: flex; flex-direction: column-reverse; }
+  .hero-grid { min-height: 0; padding-block: 40px 22px; text-align: center; }
+  .hero-grid > div { width: 100%; }
+  .hero h1 { font-size: clamp(28px, 6.6vw, 40px); }
+  .hero-actions { justify-content: center; }
+  .hero-scene {
+    position: relative;
+    left: 50%;
+    width: 110%;
+    height: 74vw;
+    margin-top: -3vw;
+    mask-image: linear-gradient(transparent, black 10%);
+  }
+  .hero-figure { left: 50%; top: 51%; }
+}
+
 
 /* Табы приложений */
 
@@ -883,14 +1067,13 @@ section[id] { scroll-margin-top: 80px; }
 
 .about-art {
   width: 100%;
-  height: 400px;
-  object-fit: cover;
-  border-radius: 27px;
+  height: auto;
+  border-radius: 26px;
 }
 
 @media (max-width: 839px) {
   .about-inner { grid-template-columns: 1fr; padding: 18px; }
-  .about-art { height: 280px; }
+  .about-art { max-width: 480px; margin-inline: auto; border-radius: 18px; }
 }
 
 /* Призыв скачать */
@@ -1040,6 +1223,15 @@ section[id] { scroll-margin-top: 80px; }
   border: 1px solid var(--border);
   border-radius: 14px;
   background: var(--logo-bg);
+}
+
+/* У исходного логотипа школы широкие белые поля. */
+.partner-card img.gorlitsa-logo {
+  flex: none;
+  padding: 0;
+  background: white;
+  object-fit: contain;
+  object-view-box: inset(12% 20% 20% 16%);
 }
 
 .partner-card strong { display: block; font-size: 16px; font-weight: 600; }
