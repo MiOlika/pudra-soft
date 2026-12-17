@@ -26,8 +26,11 @@
     var theme = null;
     try { theme = localStorage.getItem('theme'); } catch (e) {}
     if (theme === 'light') document.documentElement.dataset.theme = 'light';
+
   })();
 </script>
+<noscript><style>img[data-themed] { display: none; }</style></noscript>
+<script src="/site.js?v=ae04872504a4" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap">
@@ -42,7 +45,7 @@
 <header class="site-header">
 <div class="wrap header-row">
 <a class="brand" href="/en/">
-<img src="/images/dark/pudra_soft_logo.webp" alt="" width="40" height="40" data-themed>
+<img data-themed="pudra_soft_logo.webp" data-widths="48,96,144" alt="" width="40" height="40"><noscript><img src="/images/dark/pudra_soft_logo.webp" alt="" width="40" height="40"></noscript>
 <span><span class="brand-name">Pudra Soft</span><br><span class="brand-tagline">Local apps for Windows</span></span>
 </a>
 <nav class="main-nav" aria-label="Menu"><a href="/en/#products">Products</a><a href="/en/#benefits">Benefits</a><a href="/en/#about">About</a><a href="/en/#blog">Blog</a><a href="/en/#partners">Partners</a></nav>
@@ -67,7 +70,7 @@
 <div class="app-main">
 <div>
 <div class="app-title-row">
-<img src="/images/dark/clip_ink_logo.webp" alt="" class="app-logo" width="60" height="60" loading="lazy" decoding="async" data-themed>
+<img data-themed="clip_ink_logo.webp" data-widths="48,96,144" alt="" class="app-logo" width="60" height="60" loading="lazy" decoding="async"><noscript><img src="/images/dark/clip_ink_logo.webp" alt="" class="app-logo" width="60" height="60" loading="lazy" decoding="async"></noscript>
 <h1 class="app-name">Clip Ink</h1>
 </div>
 <p class="app-subtitle">Screen recorder</p>
@@ -83,7 +86,7 @@
 <div class="gallery-window">
 <div class="window-bar"><i></i><i></i><i></i>Clip Ink</div>
 <div class="gallery-view">
-<div class="gallery-track"><button class="gallery-slide" type="button" aria-label="Clip Ink screenshot, number 1"><img src="/images/dark/clip_ink_1.webp" alt="Clip Ink screenshot, number 1" data-themed></button></div>
+<div class="gallery-track"><button class="gallery-slide" type="button" aria-label="Clip Ink screenshot, number 1"><img data-themed="clip_ink_1.webp" alt="Clip Ink screenshot, number 1" loading="lazy" decoding="async"><noscript><img src="/images/dark/clip_ink_1.webp" alt="Clip Ink screenshot, number 1" loading="lazy" decoding="async"></noscript></button></div>
 
 </div>
 </div>
@@ -116,19 +119,19 @@
 <div class="wrap">
 <h2 class="eyebrow">OTHER APPS</h2>
 <div class="app-links"><a class="app-link app-doska" href="/en/doska/">
-<img src="/images/dark/doska_logo.webp" alt="" class="app-tab-logo" width="44" height="44" loading="lazy" decoding="async" data-themed>
+<img data-themed="doska_logo.webp" data-widths="48,96,144" alt="" class="app-tab-logo" width="44" height="44" loading="lazy" decoding="async"><noscript><img src="/images/dark/doska_logo.webp" alt="" class="app-tab-logo" width="44" height="44" loading="lazy" decoding="async"></noscript>
 <span><strong>DoSka</strong><span>A personal project builder for Windows</span></span>
 </a><a class="app-link app-time-filler" href="/en/time-filler/">
-<img src="/images/dark/timefiller_logo.webp" alt="" class="app-tab-logo" width="44" height="44" loading="lazy" decoding="async" data-themed>
+<img data-themed="timefiller_logo.webp" data-widths="48,96,144" alt="" class="app-tab-logo" width="44" height="44" loading="lazy" decoding="async"><noscript><img src="/images/dark/timefiller_logo.webp" alt="" class="app-tab-logo" width="44" height="44" loading="lazy" decoding="async"></noscript>
 <span><strong>Time Filler</strong><span>A local scheduler for small teams</span></span>
 </a><a class="app-link app-film-ink" href="/en/film-ink/">
-<img src="/images/dark/film_ink_logo.webp" alt="" class="app-tab-logo" width="44" height="44" loading="lazy" decoding="async" data-themed>
+<img data-themed="film_ink_logo.webp" data-widths="48,96,144" alt="" class="app-tab-logo" width="44" height="44" loading="lazy" decoding="async"><noscript><img src="/images/dark/film_ink_logo.webp" alt="" class="app-tab-logo" width="44" height="44" loading="lazy" decoding="async"></noscript>
 <span><strong>Film Ink</strong><span>A simple video editor for cutting and joining clips</span></span>
 </a><a class="app-link app-pudra-school" href="/en/pudra-school/">
-<img src="/images/dark/pudra_school_logo.webp" alt="" class="app-tab-logo" width="44" height="44" loading="lazy" decoding="async" data-themed>
+<img data-themed="pudra_school_logo.webp" data-widths="48,96,144" alt="" class="app-tab-logo" width="44" height="44" loading="lazy" decoding="async"><noscript><img src="/images/dark/pudra_school_logo.webp" alt="" class="app-tab-logo" width="44" height="44" loading="lazy" decoding="async"></noscript>
 <span><strong>Pudra School</strong><span>Alphabet, multiplication table, and typing trainer as fun games</span></span>
 </a><a class="app-link app-po4ta-school" href="/en/po4ta-school/">
-<img src="/images/dark/po4ta_school_logo.webp" alt="" class="app-tab-logo" width="44" height="44" loading="lazy" decoding="async" data-themed>
+<img data-themed="po4ta_school_logo.webp" data-widths="48,96,144" alt="" class="app-tab-logo" width="44" height="44" loading="lazy" decoding="async"><noscript><img src="/images/dark/po4ta_school_logo.webp" alt="" class="app-tab-logo" width="44" height="44" loading="lazy" decoding="async"></noscript>
 <span><strong>Po4ta School</strong><span>Gradebook, timetable, and emails to parents with grades</span></span>
 </a></div>
 </div>
@@ -136,7 +139,7 @@
 </main>
 <footer class="site-footer" id="contacts">
 <div class="wrap">
-<div class="footer-brand"><img src="/images/dark/pudra_soft_logo.webp" alt="" width="35" height="35" loading="lazy" decoding="async" data-themed>Pudra Soft</div>
+<div class="footer-brand"><img data-themed="pudra_soft_logo.webp" data-widths="48,96,144" alt="" width="35" height="35" loading="lazy" decoding="async"><noscript><img src="/images/dark/pudra_soft_logo.webp" alt="" width="35" height="35" loading="lazy" decoding="async"></noscript>Pudra Soft</div>
 <div class="footer-line"></div>
 <div class="footer-links">
 <a href="https://vk.ru/pudra_soft" target="_blank" rel="noopener"><svg class="icon " aria-hidden="true"><use href="#i-group"/></svg>VK group</a>
@@ -152,6 +155,6 @@
 <button class="icon-btn lightbox-close" type="button" aria-label="Close"><svg class="icon " aria-hidden="true"><use href="#i-close"/></svg></button>
 </dialog>
 <script id="site-strings" type="application/json">{"version": "Version {version}", "latestBadge": "Latest", "prereleaseBadge": "Pre-release", "whatsNew": "What's new", "openRelease": "Open", "fileSize": "{size} MB", "downloadWithSize": "Download, {size}", "collapse": "Show less", "showAllVersions": "Show all versions ({count})", "allReleasesOnGithub": "All releases on GitHub", "noVersions": "No versions have been published yet.", "versionsError": "Could not load the list of versions. You can download version {version} with the button on this page or open all versions on GitHub."}</script>
-<script src="/site.js?v=5126c44fbc7a" defer></script>
+
 </body>
 </html>

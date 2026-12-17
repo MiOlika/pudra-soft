@@ -26,8 +26,11 @@
     var theme = null;
     try { theme = localStorage.getItem('theme'); } catch (e) {}
     if (theme === 'light') document.documentElement.dataset.theme = 'light';
+
   })();
 </script>
+<noscript><style>img[data-themed] { display: none; }</style></noscript>
+<script src="/site.js?v=ae04872504a4" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap">
@@ -42,7 +45,7 @@
 <header class="site-header">
 <div class="wrap header-row">
 <a class="brand" href="/">
-<img src="/images/dark/pudra_soft_logo.webp" alt="" width="40" height="40" data-themed>
+<img data-themed="pudra_soft_logo.webp" data-widths="48,96,144" alt="" width="40" height="40"><noscript><img src="/images/dark/pudra_soft_logo.webp" alt="" width="40" height="40"></noscript>
 <span><span class="brand-name">Pudra Soft</span><br><span class="brand-tagline">Локальные приложения для Windows</span></span>
 </a>
 <nav class="main-nav" aria-label="Меню"><a href="/#products">Продукты</a><a href="/#benefits">Преимущества</a><a href="/#about">О нас</a><a href="/#blog">Блог</a><a href="/#partners">Партнеры</a></nav>
@@ -67,7 +70,7 @@
 <div class="app-main">
 <div>
 <div class="app-title-row">
-<img src="/images/dark/timefiller_logo.webp" alt="" class="app-logo" width="60" height="60" loading="lazy" decoding="async" data-themed>
+<img data-themed="timefiller_logo.webp" data-widths="48,96,144" alt="" class="app-logo" width="60" height="60" loading="lazy" decoding="async"><noscript><img src="/images/dark/timefiller_logo.webp" alt="" class="app-logo" width="60" height="60" loading="lazy" decoding="async"></noscript>
 <h1 class="app-name">Time Filler</h1>
 </div>
 <p class="app-subtitle">Планировщик для команд</p>
@@ -83,7 +86,7 @@
 <div class="gallery-window">
 <div class="window-bar"><i></i><i></i><i></i>Time Filler&nbsp;/&nbsp;<span class="gallery-counter">1 – 3</span></div>
 <div class="gallery-view">
-<div class="gallery-track"><button class="gallery-slide" type="button" aria-label="Скриншот Time Filler, номер 1"><img src="/images/dark/timefiller_1.webp" alt="Скриншот Time Filler, номер 1" data-themed></button><button class="gallery-slide" type="button" aria-label="Скриншот Time Filler, номер 2"><img src="/images/dark/timefiller_2.webp" alt="Скриншот Time Filler, номер 2" loading="lazy" decoding="async" data-themed></button><button class="gallery-slide" type="button" aria-label="Скриншот Time Filler, номер 3"><img src="/images/dark/timefiller_3.webp" alt="Скриншот Time Filler, номер 3" loading="lazy" decoding="async" data-themed></button></div>
+<div class="gallery-track"><button class="gallery-slide" type="button" aria-label="Скриншот Time Filler, номер 1"><img data-themed="timefiller_1.webp" alt="Скриншот Time Filler, номер 1" loading="lazy" decoding="async"><noscript><img src="/images/dark/timefiller_1.webp" alt="Скриншот Time Filler, номер 1" loading="lazy" decoding="async"></noscript></button><button class="gallery-slide" type="button" aria-label="Скриншот Time Filler, номер 2"><img data-themed="timefiller_2.webp" alt="Скриншот Time Filler, номер 2" loading="lazy" decoding="async"><noscript><img src="/images/dark/timefiller_2.webp" alt="Скриншот Time Filler, номер 2" loading="lazy" decoding="async"></noscript></button><button class="gallery-slide" type="button" aria-label="Скриншот Time Filler, номер 3"><img data-themed="timefiller_3.webp" alt="Скриншот Time Filler, номер 3" loading="lazy" decoding="async"><noscript><img src="/images/dark/timefiller_3.webp" alt="Скриншот Time Filler, номер 3" loading="lazy" decoding="async"></noscript></button></div>
 <button class="gallery-arrow prev" type="button" aria-label="Предыдущий скриншот" hidden><svg class="icon " aria-hidden="true"><use href="#i-chevron_left"/></svg></button><button class="gallery-arrow next" type="button" aria-label="Следующий скриншот"><svg class="icon " aria-hidden="true"><use href="#i-chevron_right"/></svg></button>
 </div>
 </div>
@@ -116,19 +119,19 @@
 <div class="wrap">
 <h2 class="eyebrow">ДРУГИЕ ПРИЛОЖЕНИЯ</h2>
 <div class="app-links"><a class="app-link app-doska" href="/doska/">
-<img src="/images/dark/doska_logo.webp" alt="" class="app-tab-logo" width="44" height="44" loading="lazy" decoding="async" data-themed>
+<img data-themed="doska_logo.webp" data-widths="48,96,144" alt="" class="app-tab-logo" width="44" height="44" loading="lazy" decoding="async"><noscript><img src="/images/dark/doska_logo.webp" alt="" class="app-tab-logo" width="44" height="44" loading="lazy" decoding="async"></noscript>
 <span><strong>DoSka</strong><span>Персональный конструктор проектов для Windows</span></span>
 </a><a class="app-link app-clip-ink" href="/clip-ink/">
-<img src="/images/dark/clip_ink_logo.webp" alt="" class="app-tab-logo" width="44" height="44" loading="lazy" decoding="async" data-themed>
+<img data-themed="clip_ink_logo.webp" data-widths="48,96,144" alt="" class="app-tab-logo" width="44" height="44" loading="lazy" decoding="async"><noscript><img src="/images/dark/clip_ink_logo.webp" alt="" class="app-tab-logo" width="44" height="44" loading="lazy" decoding="async"></noscript>
 <span><strong>Clip Ink</strong><span>Лёгкая программа для записи экрана в Windows</span></span>
 </a><a class="app-link app-film-ink" href="/film-ink/">
-<img src="/images/dark/film_ink_logo.webp" alt="" class="app-tab-logo" width="44" height="44" loading="lazy" decoding="async" data-themed>
+<img data-themed="film_ink_logo.webp" data-widths="48,96,144" alt="" class="app-tab-logo" width="44" height="44" loading="lazy" decoding="async"><noscript><img src="/images/dark/film_ink_logo.webp" alt="" class="app-tab-logo" width="44" height="44" loading="lazy" decoding="async"></noscript>
 <span><strong>Film Ink</strong><span>Простой видеоредактор для монтажа и склейки видео</span></span>
 </a><a class="app-link app-pudra-school" href="/pudra-school/">
-<img src="/images/dark/pudra_school_logo.webp" alt="" class="app-tab-logo" width="44" height="44" loading="lazy" decoding="async" data-themed>
+<img data-themed="pudra_school_logo.webp" data-widths="48,96,144" alt="" class="app-tab-logo" width="44" height="44" loading="lazy" decoding="async"><noscript><img src="/images/dark/pudra_school_logo.webp" alt="" class="app-tab-logo" width="44" height="44" loading="lazy" decoding="async"></noscript>
 <span><strong>Pudra School</strong><span>Алфавит, таблица умножения и клавиатурный тренажёр в игровой форме</span></span>
 </a><a class="app-link app-po4ta-school" href="/po4ta-school/">
-<img src="/images/dark/po4ta_school_logo.webp" alt="" class="app-tab-logo" width="44" height="44" loading="lazy" decoding="async" data-themed>
+<img data-themed="po4ta_school_logo.webp" data-widths="48,96,144" alt="" class="app-tab-logo" width="44" height="44" loading="lazy" decoding="async"><noscript><img src="/images/dark/po4ta_school_logo.webp" alt="" class="app-tab-logo" width="44" height="44" loading="lazy" decoding="async"></noscript>
 <span><strong>Po4ta School</strong><span>Электронный журнал, расписание и письма родителям с оценками</span></span>
 </a></div>
 </div>
@@ -136,7 +139,7 @@
 </main>
 <footer class="site-footer" id="contacts">
 <div class="wrap">
-<div class="footer-brand"><img src="/images/dark/pudra_soft_logo.webp" alt="" width="35" height="35" loading="lazy" decoding="async" data-themed>Pudra Soft</div>
+<div class="footer-brand"><img data-themed="pudra_soft_logo.webp" data-widths="48,96,144" alt="" width="35" height="35" loading="lazy" decoding="async"><noscript><img src="/images/dark/pudra_soft_logo.webp" alt="" width="35" height="35" loading="lazy" decoding="async"></noscript>Pudra Soft</div>
 <div class="footer-line"></div>
 <div class="footer-links">
 <a href="https://vk.ru/pudra_soft" target="_blank" rel="noopener"><svg class="icon " aria-hidden="true"><use href="#i-group"/></svg>Группа ВКонтакте</a>
@@ -152,6 +155,6 @@
 <button class="icon-btn lightbox-close" type="button" aria-label="Закрыть"><svg class="icon " aria-hidden="true"><use href="#i-close"/></svg></button>
 </dialog>
 <script id="site-strings" type="application/json">{"version": "Версия {version}", "latestBadge": "Последняя", "prereleaseBadge": "Предварительная", "whatsNew": "Что нового", "openRelease": "Открыть", "fileSize": "{size} МБ", "downloadWithSize": "Скачать, {size}", "collapse": "Свернуть", "showAllVersions": "Показать все версии ({count})", "allReleasesOnGithub": "Все релизы на GitHub", "noVersions": "Опубликованных версий пока нет.", "versionsError": "Не удалось получить список версий. Вы можете скачать версию {version} кнопкой на этой странице или открыть все версии на GitHub."}</script>
-<script src="/site.js?v=5126c44fbc7a" defer></script>
+
 </body>
 </html>

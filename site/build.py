@@ -9,6 +9,7 @@ docs/ (папку публикации GitHub Pages) и полностью пе�
 кроме файлов из списка KEEP. Нужен только Python 3.8+, без сторонних пакетов.
 """
 
+import base64
 import datetime
 import hashlib
 import html
@@ -192,7 +193,15 @@ def img(path, alt='', cls='', size=None, lazy=True):
         attrs += f' width="{size[0]}" height="{size[1]}"'
     if lazy:
         attrs += ' loading="lazy" decoding="async"'
-    return f'<img src="/images/dark/{path}" alt="{esc(alt)}"{attrs} data-themed>'
+    # Ссылку назначаем после выбора темы, только для открытой вкладки.
+    variants = ''
+    if size and size[0] <= 68 and path.endswith('_logo.webp'):
+        widths = (68, 136) if path == 'scan_soft_logo.webp' else (48, 96, 144)
+        if all((SITE / 'src' / 'images' / theme / f'{path[:-5]}-{w}.webp').is_file()
+               for theme in ('dark', 'light') for w in widths):
+            variants = f' data-widths="{",".join(map(str, widths))}"'
+    return (f'<img data-themed="{path}"{variants} alt="{esc(alt)}"{attrs}>'
+            f'<noscript><img src="/images/dark/{path}" alt="{esc(alt)}"{attrs}></noscript>')
 
 
 def json_ld(data):
@@ -200,10 +209,34 @@ def json_ld(data):
             + json.dumps(data, ensure_ascii=False).replace('</', '<\\/') + '</script>')
 
 
-def render_head(lang, title, description, slug=None, schemas=(), preload=None):
+def preview_url(name):
+    mime = 'image/svg+xml' if name.endswith('.svg') else 'image/webp'
+    data = (SITE / 'previews' / name).read_bytes()
+    return f'data:{mime};base64,' + base64.b64encode(data).decode('ascii')
+
+
+def render_head(lang, title, description, slug=None, schemas=()):
     page = PAGE[lang]
     url = DOMAIN + page_url(lang, slug)
-    preload_tag = f'<link rel="preload" as="image" href="/images/{preload}">' if preload else ''
+    preload_tag = """
+    var root = document.documentElement;
+    function loadStudio() {
+      var theme = root.dataset.theme;
+      var pending = 'pending-' + theme;
+      root.classList.add(pending);
+      var image = new Image();
+      image.fetchPriority = 'high';
+      image.onload = function () { root.classList.remove(pending); };
+      image.src = '/images/' + theme + '/spong-desk.svg';
+    }
+    loadStudio();
+    new MutationObserver(loadStudio).observe(root, {attributeFilter: ['data-theme']});
+""" if not slug else ''
+    previews = '' if slug else f"""
+<style>
+.pending-dark[data-theme="dark"] .hero {{ --studio: url("{preview_url('dark.svg')}"); }}
+.pending-light[data-theme="light"] .hero {{ --studio: url("{preview_url('light.svg')}"); }}
+</style>"""
     return f'''<!DOCTYPE html>
 <html lang="{lang}" data-theme="dark">
 <head>
@@ -232,13 +265,16 @@ def render_head(lang, title, description, slug=None, schemas=(), preload=None):
     var theme = null;
     try {{ theme = localStorage.getItem('theme'); }} catch (e) {{}}
     if (theme === 'light') document.documentElement.dataset.theme = 'light';
+{preload_tag}
   }})();
 </script>
+<noscript><style>img[data-themed] {{ display: none; }}</style></noscript>
+<script src="/site.js?v={SCRIPT_VERSION}" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="/style.css?v={STYLE_VERSION}">
-{preload_tag}
+{previews}
 {chr(10).join(json_ld(item) for item in schemas)}
 </head>
 '''
@@ -318,7 +354,7 @@ def render_gallery(app, s):
 '''
     slides = ''.join(
         f'<button class="gallery-slide" type="button" aria-label="{esc(s["screenshotLabel"].format(app=app["name"], number=i))}">'
-        f'{img(shot, s["screenshotLabel"].format(app=app["name"], number=i), lazy=i > 1)}</button>'
+        f'{img(shot, s["screenshotLabel"].format(app=app["name"], number=i))}</button>'
         for i, shot in enumerate(shots, 1))
     controls = ''
     if len(shots) > 1:
@@ -454,7 +490,13 @@ def render_about(s):
 <ul class="steps">{steps}</ul>
 <a class="btn btn-outline" href="#products">{icon('apps')}{esc(s['heroActionProducts'])}</a>
 </div>
-<img class="about-art" src="/images/spong-friends-plush.webp" width="1448" height="1086" alt="{esc(s['mascotPairLabel'])}" loading="lazy" decoding="async">
+<img class="about-art about-preview" src="{preview_url('pair.webp')}" width="224" height="168" alt="">
+<img class="about-art" src="/images/spong-friends-plush.webp"
+     onload="this.previousElementSibling.hidden = true" onerror="this.hidden = true"
+     srcset="/images/spong-friends-plush-384.webp 384w, /images/spong-friends-plush-576.webp 576w,
+             /images/spong-friends-plush-768.webp 768w, /images/spong-friends-plush-960.webp 960w,
+             /images/spong-friends-plush-1152.webp 1152w, /images/spong-friends-plush.webp 1448w"
+     sizes="(max-width: 1014px) 59vw, (max-width: 1200px) 32vw, 366px" width="1448" height="1086" alt="{esc(s['mascotPairLabel'])}" fetchpriority="low" decoding="async">
 </div>
 </div>
 </div>
@@ -522,11 +564,13 @@ def render_partners(s):
 <span><strong>{esc(s['partnerScanSoftName'])}</strong><span class="partner-site">scan-soft.ru</span><span>{esc(s['partnerScanSoftDescription'])}</span></span>
 </a>
 <a class="partner-card" href="https://vk.ru/gorlitsasnz" target="_blank" rel="noopener">
-<img class="gorlitsa-logo" src="/images/gorlitsa.png" alt="" width="68" height="68" loading="lazy" decoding="async">
+<img class="gorlitsa-logo" src="/images/gorlitsa.png"
+     srcset="/images/gorlitsa-120.webp 120w, /images/gorlitsa-240.webp 240w, /images/gorlitsa-360.webp 360w, /images/gorlitsa.png 694w" sizes="120px" alt="" width="68" height="68" loading="lazy" decoding="async">
 <span><strong>{esc(s['partnerGorlitsaName'])}</strong><span class="partner-site">vk.ru/gorlitsasnz</span><span>{esc(s['partnerGorlitsaDescription'])}</span></span>
 </a>
 <a class="partner-card" href="https://vk.ru/miolika_flare" target="_blank" rel="noopener">
-<img class="miolika-logo" src="/images/miolika-flare.jpg" alt="" width="68" height="68" loading="lazy" decoding="async">
+<img class="miolika-logo" src="/images/miolika-flare.jpg"
+     srcset="/images/miolika-flare-68.webp 68w, /images/miolika-flare-136.webp 136w, /images/miolika-flare-204.webp 204w, /images/miolika-flare-272.webp 272w, /images/miolika-flare.jpg 500w" sizes="68px" alt="" width="68" height="68" loading="lazy" decoding="async">
 <span><strong>{esc(s['partnerMiolikaName'])}</strong><span class="partner-site">vk.ru/miolika_flare</span><span>{esc(s['partnerMiolikaDescription'])}</span></span>
 </a>
 </div>
@@ -568,7 +612,7 @@ def render_scripts(s):
     js_strings = {key: s[key] for key in JS_STRINGS}
     return ('<script id="site-strings" type="application/json">'
             + json.dumps(js_strings, ensure_ascii=False).replace('</', '<\\/') + '</script>\n'
-            + f'<script src="/site.js?v={SCRIPT_VERSION}" defer></script>\n</body>\n</html>\n')
+            + '\n</body>\n</html>\n')
 
 
 def render_home(lang):

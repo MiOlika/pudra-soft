@@ -106,11 +106,22 @@
   }
 
   // Тема. Начальное значение ставит скрипт в <head>, здесь только переключение.
-  function applyThemeImages() {
+  function applyThemeImages(scope) {
     var theme = root.dataset.theme === 'light' ? 'light' : 'dark';
-    document.querySelectorAll('img[data-themed]').forEach(function (img) {
-      var src = img.getAttribute('src').replace(/\/images\/(dark|light)\//, '/images/' + theme + '/');
-      if (src !== img.getAttribute('src')) img.setAttribute('src', src);
+    var base = '/images/' + theme + '/';
+    (scope || document).querySelectorAll('img[data-themed]').forEach(function (img) {
+      if (img.closest('[data-app][hidden]')) return;
+      var src = base + img.dataset.themed;
+      if (img.getAttribute('src') === src) return;
+      if (img.dataset.widths) {
+        var widths = img.dataset.widths.split(',');
+        var sources = widths.map(function (width, index) {
+          return src.replace(/\.webp$/, '-' + width + '.webp') + ' ' + (index + 1) + 'x';
+        });
+        sources.push(src + ' ' + (widths.length + 1) + 'x');
+        img.srcset = sources.join(', ');
+      }
+      img.src = src;
     });
   }
 
@@ -122,7 +133,6 @@
       applyThemeImages();
     });
   });
-  applyThemeImages();
 
   // Выбор языка запоминаем, но сами не перенаправляем: у каждого языка свой адрес.
   document.querySelectorAll('.lang-link').forEach(function (link) {
@@ -150,7 +160,9 @@
       var selected = other === tab;
       other.setAttribute('aria-selected', selected ? 'true' : 'false');
       other.tabIndex = selected ? 0 : -1;
-      document.getElementById(other.getAttribute('aria-controls')).hidden = !selected;
+      var panel = document.getElementById(other.getAttribute('aria-controls'));
+      panel.hidden = !selected;
+      if (selected) applyThemeImages(panel);
     });
     if (focus) tab.focus();
   }
@@ -177,6 +189,7 @@
   }
   window.addEventListener('hashchange', selectFromHash);
   selectFromHash();
+  applyThemeImages();
 
   // Галереи: листание пальцем, стрелками и точками; просмотр на весь экран.
   var lightbox = document.getElementById('lightbox');
