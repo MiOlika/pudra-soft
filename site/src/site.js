@@ -11,10 +11,60 @@
     }).catch(function () {});
   }
 
+  // Музыка запускается только по нажатию на наушник.
+  var musicButton = document.querySelector('.hero-music');
+  var track = document.getElementById('hero-track');
+  if (musicButton && track) {
+    var musicError = document.querySelector('.music-error');
+    function syncMusicButton() {
+      var playing = !track.paused && !track.ended;
+      var action = playing ? musicButton.dataset.pause : musicButton.dataset.play;
+      musicButton.dataset.playing = String(playing);
+      musicButton.title = action + ' · ' + track.title;
+      musicButton.setAttribute('aria-label', musicButton.title);
+    }
+    function showMusicError(error) {
+      if (error && error.name === 'AbortError') return;
+      musicError.textContent = musicButton.dataset.error;
+      syncMusicButton();
+    }
+    ['play', 'pause', 'ended'].forEach(function (event) {
+      track.addEventListener(event, syncMusicButton);
+    });
+    track.addEventListener('error', showMusicError);
+    musicButton.addEventListener('click', function () {
+      musicError.textContent = '';
+      if (track.paused) {
+        track.play().catch(showMusicError);
+      } else {
+        track.pause();
+      }
+    });
+    syncMusicButton();
+    musicButton.hidden = false;
+  }
+
   // Управление световыми дорожками только на главной странице.
   var motion = document.querySelector('.hero-motion');
   if (motion) {
     var layers = document.querySelectorAll('.hero .scene svg, .hero .flow');
+    // Scale each glow around its local origin while its parent follows the path.
+    function fitLights(svg) {
+      var box = svg.viewBox.baseVal;
+      var rect = svg.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      var sx = rect.width / box.width;
+      var sy = rect.height / box.height;
+      var size = Math.sqrt(sx * sy);
+      var scale = 'scale(' + size / sx + ' ' + size / sy + ')';
+      svg.querySelectorAll('circle[fill="url(#radiance)"], g > path[fill="white"]').forEach(function (shape) {
+        shape.setAttribute('transform', scale);
+      });
+    }
+    var resizeLights = new ResizeObserver(function (entries) {
+      entries.forEach(function (entry) { fitLights(entry.target); });
+    });
+    layers.forEach(function (svg) { resizeLights.observe(svg); });
     var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     function setPaused(paused) {
       layers.forEach(function (layer) {

@@ -278,7 +278,17 @@ def render_header(lang, s, slug=None):
 def render_hero(s):
     scene = (SITE / 'hero-scene.html').read_text(encoding='utf-8')
     return f'''<section class="hero">
+<div class="hero-visual">
 {scene.format(label=esc(s['mascotLabel']))}
+<button type="button" class="hero-music" hidden aria-controls="hero-track"
+ data-play="{esc(s['musicPlay'])}" data-pause="{esc(s['musicPause'])}" data-error="{esc(s['musicError'])}">
+<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+<path class="play" d="M7 4L20 12 7 20Z"/><path class="pause" d="M6 5H10V19H6ZM14 5H18V19H14Z"/>
+</svg>
+</button>
+<audio id="hero-track" preload="none" src="/audio/nezrimaya-nit.mp3" title="МиОлика Флэр — Незримая нить"></audio>
+<span class="music-error" role="status"></span>
+</div>
 <button type="button" class="hero-motion" hidden data-pause="{esc(s['heroPause'])}" data-play="{esc(s['heroPlay'])}"></button>
 <div class="wrap hero-grid">
 <div>
@@ -288,7 +298,6 @@ def render_hero(s):
 <a class="btn" href="#products">{esc(s['heroActionProducts'])}</a>
 <a class="btn btn-outline" href="#about">{esc(s['heroActionAbout'])}</a>
 </div>
-<p class="hero-badge">{esc(s['heroBadge'])}</p>
 </div>
 </div>
 </section>

@@ -376,7 +376,8 @@ section[id] { scroll-margin-top: 80px; }
   padding-block: 18px 88px;
 }
 
-.hero-grid > div { width: 46%; }
+.hero-grid { pointer-events: none; }
+.hero-grid > div { width: 46%; pointer-events: auto; }
 
 .hero h1 {
   font-size: clamp(34px, 3.8vw, 52px);
@@ -401,16 +402,27 @@ section[id] { scroll-margin-top: 80px; }
   margin-top: 25px;
 }
 
-.hero-badge {
-  margin-top: 14px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--muted);
+/* Высота столешницы в иллюстрации зависит от темы и масштаба Спонжа. */
+@media (min-width: 840px) {
+  .hero-grid {
+    --desk-height: clamp(67px, 5.53vw, 73px);
+    align-items: stretch;
+    padding-block: 18px 0;
+  }
+  [data-theme="light"] .hero-grid { --desk-height: clamp(82px, 6.78vw, 90px); }
+  .hero-grid > div { display: flex; flex-direction: column; }
+  .hero h1 { margin-top: auto; }
+  .hero-lead { margin-bottom: auto; }
+  .hero-actions {
+    align-items: center;
+    min-height: var(--desk-height);
+    margin-top: 18px;
+  }
 }
 
-/* Панорама. Стол, дорожки и Спонж расположены в отдельных слоях. */
+/* Панорама. Спонж и столешница перед анимированными дорожками. */
 .hero {
-  --doll: url("/images/dark/spong-desk.svg");
+  --studio: url("/images/dark/spong-desk.svg");
   --hero-wide: url("/images/dark/hero-wide.webp");
   --hero-wide-left: url("/images/dark/hero-wide-left.webp");
   --hero-circuit: url("/images/dark/hero-circuit.webp");
@@ -418,12 +430,9 @@ section[id] { scroll-margin-top: 80px; }
   --haze: #aa36f4a6;
   --wire: #f994ff;
   --rim: #f9b9ff;
-  --inkshadow: #120524ad;
-  --desk-depth: 18%;
-  --overlap: .096;
 }
 [data-theme="light"] .hero {
-  --doll: url("/images/light/spong-desk.svg");
+  --studio: url("/images/light/spong-desk.svg");
   --hero-wide: url("/images/light/hero-wide.webp");
   --hero-wide-left: url("/images/light/hero-wide-left.webp");
   --hero-circuit: url("/images/light/hero-circuit.webp");
@@ -431,8 +440,6 @@ section[id] { scroll-margin-top: 80px; }
   --haze: #ffa2e999;
   --wire: #a878eb;
   --rim: #fff;
-  --inkshadow: #49296c66;
-  --overlap: .087;
 }
 
 .hero::before {
@@ -443,6 +450,11 @@ section[id] { scroll-margin-top: 80px; }
   background: var(--hero-wide-left) center / 100% 100% no-repeat;
   mask-image: linear-gradient(90deg, black calc(100% - 195px), transparent);
 }
+.hero-visual {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+}
 .stage {
   position: absolute;
   inset: 0;
@@ -450,7 +462,7 @@ section[id] { scroll-margin-top: 80px; }
   overflow: hidden;
   pointer-events: none;
 }
-.stage .scene, .stage .actor {
+.stage .scene {
   position: absolute;
   inset: 0 auto 0 calc(50% - 200px);
   width: clamp(1380px, 114vw, 1500px);
@@ -477,160 +489,64 @@ section[id] { scroll-margin-top: 80px; }
 [data-theme=light] .stage .scene svg:first-child { mix-blend-mode: normal; opacity: .72; }
 .stage .traces { opacity: .68; }
 
-.stage .desk::before, .stage .desk::after { content: ""; position: absolute; }
-.stage .desk {
-  position:absolute;
-  inset:auto 0 0;
-  height:var(--desk-depth);
-  isolation:isolate;
-  overflow:hidden;
-  background:
- radial-gradient(ellipse 25% 109% at 67% 12%,#b55eff80,transparent),
- radial-gradient(ellipse 11% 180% at 87% 1%,#ff7eef75,transparent),
- radial-gradient(ellipse 19% 173% at 10% 12%,#9052ff5e,transparent),
- linear-gradient(#562584 0%,#3b1a65 12%,#281449 48%,#180f33 100%);
-  box-shadow:0 -4px 20px #cb68ff4a;
+/* Широкое поле SVG продолжает стол до краёв без растяжения персонажа. */
+.stage::after, .hero-music {
+  --height: min(91cqh, 460px);
+  --center: calc(50cqw + clamp(242px, 36.48vw - 200px, 280px) + .12 * var(--height));
 }
-[data-theme=light] .stage .desk {
-  background:
- radial-gradient(ellipse 20% 140% at 70% 0,#e68bfb85,transparent),
- radial-gradient(ellipse 12% 130% at 89% 7%,#fff8ff,transparent),
- linear-gradient(#fdf6ff,#e2dbfe 29%,#f6efff 87%,#e8e1ff);
-}
-.stage .desk:before {
-  inset:0;
-  box-shadow:none;
-  border:0;
-  background:linear-gradient(90deg,transparent,#fff8,transparent 23%,#ffd1ff88 45%,#fff 77%,#ff83f8aa,transparent) top/100% 2px no-repeat, linear-gradient(175deg,transparent 10%,#ffffff0d,transparent 66%);
-}
-.stage .desk:after {
-  inset:0;
-  opacity:.65;
-  background:linear-gradient(179.7deg,transparent 21%,#ffcaff26 23%,transparent 25%,transparent 56%,#fff1 58%,transparent 62%),repeating-linear-gradient(0deg,#fff1 0,transparent 1px,transparent 4px);
-  mask-image:linear-gradient(#0007,transparent);
-}
-.shimmer {
-  position:absolute;
-  top:-18%;
-  height:130%;
-  width:7%;
-  transform:skewX(-19deg);
-  filter:blur(8px);
-  background:linear-gradient(90deg,transparent,#fd7cffa1 46%,#ffebffbc 51%,#e588ff85 56%,transparent);
-  mask-image:linear-gradient(black,transparent 90%);
-}
-
-/* Основание ноутбука выступает за заднюю кромку стола. */
-.stage .actor { container-type: size; }
-.stage .ill {
-  --h: min(76cqh, 30cqw);
-  position: absolute;
-  left: 32%;
-  height: var(--h);
-  width: calc(1.2 * var(--h));
-  bottom: calc(var(--desk-depth) - var(--overlap) * var(--h));
-  transform: translateX(-50%);
-  isolation: isolate;
-}
-.stage .ill::before {
+.stage::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: var(--doll) center bottom / contain no-repeat;
-  clip-path: polygon(0 0,100% 0,100% 90.4%,82% 90.4%,80% 92%,69% 93%,68% 100%,0 100%);
-}
-[data-theme=light] .stage .ill::before {
-  clip-path: polygon(0 0,100% 0,100% 91.3%,82% 91.3%,80% 93%,69% 94%,68% 100%,0 100%);
-}
-.stage .ill::after {
-  content: "";
-  position: absolute;
-  inset: 90% 0 0;
-  z-index: -1;
-  filter: blur(1.7px);
-  background: radial-gradient(ellipse 32% 19% at 39% 57%, var(--inkshadow), transparent),
-              radial-gradient(ellipse 26% 20% at 60% 30%, var(--inkshadow), transparent),
-              radial-gradient(ellipse 16% 16% at 77% 18%, var(--inkshadow), transparent);
+  background: var(--studio) calc(var(--center) - 8 * var(--height)) bottom / calc(16 * var(--height)) var(--height) no-repeat;
 }
 
-/* У каждой грани корпуса свой угол отражения и два уровня размытия. */
-.ill .bounce {
-  position:absolute;
-  inset:0;
-  pointer-events:none;
-  z-index:-3;
+/* Центр чашки относительно середины и нижнего края изображения 1774 × 887. */
+.hero-music {
+  --cup-x: 283;
+  --cup-y: 421;
+  position: absolute;
+  z-index: 2;
+  left: calc(var(--center) + var(--height) * var(--cup-x) / 887);
+  bottom: calc(var(--height) * var(--cup-y) / 887);
+  transform: translate(-50%, 50%);
+  width: max(44px, var(--height) * .18);
+  aspect-ratio: 1;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
 }
-.bounce i {
-  position:absolute;
-  inset:0;
-  background:var(--doll) center / 100% 100% no-repeat;
-  transform-origin:0 0;
+[data-theme="light"] .hero-music { --cup-x: 311; --cup-y: 445; }
+.hero-music svg {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: max(24px, var(--height) * .096);
+  aspect-ratio: 1;
+  padding: 3px;
+  border: 1px solid #fff;
+  border-radius: 50%;
+  color: #fff;
+  background: #63259f;
+  box-shadow: 0 2px 7px #29074c66;
 }
-.bounce svg {
-  position:absolute;
-  inset:0;
-  width:100%;
-  height:100%;
-  overflow:visible;
-}
-[data-theme=light] .bounce.dark,[data-theme=dark] .bounce.light {
-  display:none;
-}
-.bounce.dark .front0 {
-  transform:translateY(170.5524%) matrix(1,0.1159,0,-0.84,0,0);
-  mask-image:linear-gradient(183.6048deg,transparent 82.198%,#000 86.177%),linear-gradient(to right,#000 0%,#000 43.3770%,transparent 45.8515%);
-  mask-composite:intersect;
-  filter:blur(1.05px);
-  opacity:0.29;
-}
-.bounce.dark .front1 {
-  transform:translateY(170.5524%) matrix(1,0.1159,0,-0.84,0,0);
-  mask-image:linear-gradient(183.6048deg,transparent 72.373%,#000 86.177%),linear-gradient(to right,#000 0%,#000 43.3770%,transparent 45.8515%);
-  mask-composite:intersect;
-  filter:blur(4.2px);
-  opacity:0.25;
-}
-.bounce.dark .side0 {
-  transform:translateY(189.9902%) matrix(1,-0.2465,0,-0.84,0,0);
-  mask-image:linear-gradient(172.3678deg,transparent 99.118%,#000 102.805%),linear-gradient(to right,transparent 43.3770%,#000 45.8515%,#000 64%,transparent 69%);
-  mask-composite:intersect;
-  filter:blur(1.05px);
-  opacity:0.29;
-}
-.bounce.dark .side1 {
-  transform:translateY(189.9902%) matrix(1,-0.2465,0,-0.84,0,0);
-  mask-image:linear-gradient(172.3678deg,transparent 90.014%,#000 102.805%),linear-gradient(to right,transparent 43.3770%,#000 45.8515%,#000 64%,transparent 69%);
-  mask-composite:intersect;
-  filter:blur(4.2px);
-  opacity:0.25;
-}
-.bounce.light .front0 {
-  transform:translateY(170.3132%) matrix(1,0.1564,0,-0.84,0,0);
-  mask-image:linear-gradient(184.8584deg,transparent 80.111%,#000 83.994%),linear-gradient(to right,#000 0%,#000 42.5036%,transparent 44.9781%);
-  mask-composite:intersect;
-  filter:blur(1.05px);
-  opacity:0.29;
-}
-.bounce.light .front1 {
-  transform:translateY(170.3132%) matrix(1,0.1564,0,-0.84,0,0);
-  mask-image:linear-gradient(184.8584deg,transparent 70.521%,#000 83.994%),linear-gradient(to right,#000 0%,#000 42.5036%,transparent 44.9781%);
-  mask-composite:intersect;
-  filter:blur(4.2px);
-  opacity:0.25;
-}
-.bounce.light .side0 {
-  transform:translateY(193.3375%) matrix(1,-0.2815,0,-0.84,0,0);
-  mask-image:linear-gradient(171.3012deg,transparent 100.672%,#000 104.288%),linear-gradient(to right,transparent 42.5036%,#000 44.9781%,#000 64%,transparent 69%);
-  mask-composite:intersect;
-  filter:blur(1.05px);
-  opacity:0.29;
-}
-.bounce.light .side1 {
-  transform:translateY(193.3375%) matrix(1,-0.2815,0,-0.84,0,0);
-  mask-image:linear-gradient(171.3012deg,transparent 91.743%,#000 104.288%),linear-gradient(to right,transparent 42.5036%,#000 44.9781%,#000 64%,transparent 69%);
-  mask-composite:intersect;
-  filter:blur(4.2px);
-  opacity:0.25;
+.hero-music:is(:hover, :focus-visible) svg { background: #8d36da; }
+.hero-music:focus-visible { outline: 3px solid var(--primary); }
+.hero-music .pause, .hero-music[data-playing="true"] .play { display: none; }
+.hero-music[data-playing="true"] .pause { display: inline; }
+.music-error:not(:empty) {
+  position: absolute;
+  z-index: 3;
+  right: 12px;
+  top: 8px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--surface-low);
+  color: var(--ink);
+  font-size: 14px;
 }
 
 .hero-motion {
@@ -650,12 +566,17 @@ section[id] { scroll-margin-top: 80px; }
 .hero-motion::before { content: "Ⅱ"; font-weight: 700; }
 .hero-motion[data-paused="true"]::before { content: "▶"; font-size: 13px; }
 
+@media (min-width: 840px) and (max-width: 1199px) {
+  .hero-grid { --desk-height: 5.84vw; }
+  [data-theme="light"] .hero-grid { --desk-height: 7.16vw; }
+}
+
 @media (max-width: 1199px) {
   .hero::before { width: 60%; mask-image: linear-gradient(90deg, black 68%, transparent); }
-  .stage .scene, .stage .actor { width: 67%; left: 33.5%; }
+  .stage .scene { width: 67%; left: 33.5%; }
   .stage .scene { background-image: var(--hero-circuit); }
   .stage .scene svg:first-child { width: 100%; }
-  .stage .ill { --h: min(76cqh, 54.1667cqw); left: 55%; }
+  .stage::after, .hero-music { --height: min(91cqh, 36.5cqw); --center: 74cqw; }
 }
 @media (min-width: 840px) and (max-width: 999px) {
   .hero-grid > div { width: 47%; }
@@ -674,7 +595,7 @@ section[id] { scroll-margin-top: 80px; }
   .hero-grid > div { width: 100%; }
   .hero h1 { font-size: clamp(26px, 6.6vw, 40px); }
   .hero-actions { justify-content: center; }
-  .stage { position: relative; height: 74vw; width: 100%; }
+  .hero-visual { position: relative; height: 74vw; width: 100%; }
   .stage .scene {
     left: -5%;
     width: 110%;
@@ -682,8 +603,7 @@ section[id] { scroll-margin-top: 80px; }
     -webkit-mask-image: var(--blend);
     mask-image: var(--blend);
   }
-  .stage .actor { inset: 0; width: 100%; }
-  .stage .ill { --h: min(76cqh, 63.3333cqw); left: 50%; }
+  .stage::after, .hero-music { --height: 91cqh; --center: 57cqw; }
   .hero-motion { right: 8px; bottom: 5px; }
 }
 
