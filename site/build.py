@@ -19,6 +19,7 @@ import sys
 from pathlib import Path
 
 SITE = Path(__file__).resolve().parent
+SCRIPT_VERSION = hashlib.sha256((SITE / 'src' / 'site.js').read_bytes()).hexdigest()[:12]
 STYLE_VERSION = hashlib.sha256((SITE / 'src' / 'style.css').read_bytes()).hexdigest()[:12]
 OUT = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else SITE.parent / 'docs'
 DOMAIN = 'https://pudra-soft.ru'
@@ -275,12 +276,10 @@ def render_header(lang, s, slug=None):
 
 
 def render_hero(s):
+    scene = (SITE / 'hero-scene.html').read_text(encoding='utf-8')
     return f'''<section class="hero">
-<div class="hero-scene">
-<div class="hero-figure">
-<img class="hero-mascot" src="/images/spong.webp" width="1122" height="1402" alt="{esc(s['mascotLabel'])}" fetchpriority="high">
-</div>
-</div>
+{scene.format(label=esc(s['mascotLabel']))}
+<button type="button" class="hero-motion" hidden data-pause="{esc(s['heroPause'])}" data-play="{esc(s['heroPlay'])}"></button>
 <div class="wrap hero-grid">
 <div>
 <h1>{esc(s['heroTitle'])}</h1>
@@ -445,7 +444,7 @@ def render_about(s):
 <ul class="steps">{steps}</ul>
 <a class="btn btn-outline" href="#products">{icon('apps')}{esc(s['heroActionProducts'])}</a>
 </div>
-{img('spong-studio.svg', s['mascotLabel'], 'about-art', size=(1374, 1145))}
+<img class="about-art" src="/images/spong-friends-plush.webp" width="1448" height="1086" alt="{esc(s['mascotPairLabel'])}" loading="lazy" decoding="async">
 </div>
 </div>
 </div>
@@ -454,14 +453,24 @@ def render_about(s):
 
 
 def render_cta(s):
-    buttons = ''.join(
-        f'<a class="btn" href="{GITHUB}{app["repo"]}/releases/latest" data-download="{app["repo"]}">'
-        f'{icon("download")}{esc(s["downloadApp"].format(app=app["name"]))}</a>' for app in APPS)
+    cards = ''.join(
+        f'''<a class="download-card" href="{GITHUB}{app['repo']}/releases/latest"
+ data-download="{app['repo']}" aria-label="{esc(s['downloadApp'].format(app=app['name']))}">
+{img(app['logo'], size=(43, 43))}
+<span><strong>{esc(app['name'])}</strong><small>{esc(s[app['key'] + 'DownloadHint'])}</small></span>
+<span class="download-arrow" aria-hidden="true">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></span>
+</a>''' for app in APPS)
     return f'''<section class="section">
 <div class="wrap">
 <div class="cta">
+<div class="cta-heading">
 <div><h2>{esc(s['ctaTitle'])}</h2><p>{esc(s['ctaSubtitle'])}</p></div>
-<div class="cta-buttons">{buttons}</div>
+<span class="cta-platform"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+<path d="M1 1h8v8H1zM11 1h8v8h-8zM1 11h8v8H1zM11 11h8v8h-8z"/></svg>{esc(s['ctaPlatform'])}</span>
+</div>
+<div class="download-grid">{cards}</div>
 </div>
 </div>
 </section>
@@ -545,7 +554,7 @@ def render_scripts(s):
     js_strings = {key: s[key] for key in JS_STRINGS}
     return ('<script id="site-strings" type="application/json">'
             + json.dumps(js_strings, ensure_ascii=False).replace('</', '<\\/') + '</script>\n'
-            + '<script src="/site.js" defer></script>\n</body>\n</html>\n')
+            + f'<script src="/site.js?v={SCRIPT_VERSION}" defer></script>\n</body>\n</html>\n')
 
 
 def render_home(lang):
@@ -557,8 +566,7 @@ def render_home(lang):
             + render_footer(s))
     page = PAGE[lang]
     schemas = [organization_schema()] + [app_schema(app, s, lang) for app in APPS]
-    head = render_head(lang, 'Pudra Soft', page['description'], schemas=schemas,
-                       preload='spong.webp')
+    head = render_head(lang, 'Pudra Soft', page['description'], schemas=schemas)
     return head + '<body>\n' + icon_sprite() + body + render_scripts(s)
 
 

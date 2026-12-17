@@ -11,6 +11,32 @@
     }).catch(function () {});
   }
 
+  // Управление световыми дорожками только на главной странице.
+  var motion = document.querySelector('.hero-motion');
+  if (motion) {
+    var layers = document.querySelectorAll('.hero .scene svg, .hero .flow');
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    function setPaused(paused) {
+      layers.forEach(function (layer) {
+        if (paused) layer.pauseAnimations();
+        else layer.unpauseAnimations();
+      });
+      motion.dataset.paused = String(paused);
+      motion.title = paused ? motion.dataset.play : motion.dataset.pause;
+      motion.setAttribute('aria-label', motion.title);
+    }
+    if (layers.length && typeof layers[0].pauseAnimations === 'function') {
+      setPaused(reduced.matches);
+      motion.hidden = false;
+      motion.addEventListener('click', function () {
+        setPaused(motion.dataset.paused !== 'true');
+      });
+      if (reduced.addEventListener) reduced.addEventListener('change', function (event) {
+        setPaused(event.matches);
+      });
+    }
+  }
+
   var root = document.documentElement;
   var strings = JSON.parse(document.getElementById('site-strings').textContent);
   var lang = root.lang;
