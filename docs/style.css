@@ -301,7 +301,7 @@ section[id] { scroll-margin-top: 80px; }
 
 .menu-btn { display: none; }
 
-@media (max-width: 979px) {
+@media (max-width: 1079px) {
   .main-nav, .header-cta { display: none; }
   .menu-btn { display: inline-flex; }
 }
@@ -1346,16 +1346,26 @@ section[id] { scroll-margin-top: 80px; }
 /* Партнёры */
 
 .partners {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
+}
+
+@media (min-width: 1000px) {
+  .partner-card strong { min-height: 2lh; }
+}
+
+@media (max-width: 999px) {
+  .partners {
+    grid-template-columns: minmax(0, 560px);
+    justify-content: center;
+  }
 }
 
 .partner-card {
   display: flex;
   gap: 14px;
-  width: min(380px, 100%);
+  overflow-wrap: anywhere;
   padding: 16px;
   border: 1px solid var(--border);
   border-radius: 22px;
@@ -1383,6 +1393,8 @@ section[id] { scroll-margin-top: 80px; }
   object-fit: contain;
   object-view-box: inset(12% 20% 20% 16%);
 }
+
+.partner-card img.miolika-logo { flex: none; padding: 0; }
 
 .partner-card strong { display: block; font-size: 16px; font-weight: 600; }
 .partner-site { display: block; margin-top: 3px; color: var(--primary); font-weight: 500; }

@@ -249,7 +249,8 @@ def render_header(lang, s, slug=None):
     page = PAGE[lang]
     base = home_url(lang) if slug else ''
     nav = [('products', s['navProducts'], 'apps'), ('benefits', s['navBenefits'], 'star'),
-           ('about', s['navAbout'], 'info'), ('blog', s['navBlog'], 'auto_stories')]
+           ('about', s['navAbout'], 'info'), ('blog', s['navBlog'], 'auto_stories'),
+           ('partners', s['partnersEyebrow'].capitalize(), 'group')]
     links = ''.join(f'<a href="{base}#{target}">{esc(text)}</a>' for target, text, _ in nav)
     sheet_links = ''.join(f'<a href="{base}#{target}">{icon(ic)}{esc(text)}</a>'
                           for target, text, ic in nav + [('contacts', s['navContacts'], 'forum')])
@@ -512,7 +513,7 @@ def render_blog(s):
 
 
 def render_partners(s):
-    return f'''<section class="section">
+    return f'''<section class="section" id="partners">
 <div class="wrap">
 <h2 class="eyebrow">{esc(s['partnersEyebrow'])}</h2>
 <div class="partners">
@@ -523,6 +524,10 @@ def render_partners(s):
 <a class="partner-card" href="https://vk.ru/gorlitsasnz" target="_blank" rel="noopener">
 <img class="gorlitsa-logo" src="/images/gorlitsa.png" alt="" width="68" height="68" loading="lazy" decoding="async">
 <span><strong>{esc(s['partnerGorlitsaName'])}</strong><span class="partner-site">vk.ru/gorlitsasnz</span><span>{esc(s['partnerGorlitsaDescription'])}</span></span>
+</a>
+<a class="partner-card" href="https://vk.ru/miolika_flare" target="_blank" rel="noopener">
+<img class="miolika-logo" src="/images/miolika-flare.jpg" alt="" width="68" height="68" loading="lazy" decoding="async">
+<span><strong>{esc(s['partnerMiolikaName'])}</strong><span class="partner-site">vk.ru/miolika_flare</span><span>{esc(s['partnerMiolikaDescription'])}</span></span>
 </a>
 </div>
 </div>
