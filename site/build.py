@@ -9,7 +9,6 @@ docs/ (папку публикации GitHub Pages) и полностью пе�
 кроме файлов из списка KEEP. Нужен только Python 3.8+, без сторонних пакетов.
 """
 
-import base64
 import datetime
 import hashlib
 import html
@@ -17,6 +16,7 @@ import json
 import re
 import shutil
 import sys
+from functools import lru_cache
 from pathlib import Path
 
 SITE = Path(__file__).resolve().parent
@@ -30,6 +30,9 @@ MAX_URL = 'https://max.ru/channel_pudra_soft'
 
 # Файлы в docs/, которые сборка не трогает.
 KEEP = {'CNAME'}
+
+# Исходники в site/src, которые не нужно копировать в прод при наличии WebP-ступеней.
+SRC_EXCLUDE = {'gorlitsa.png', 'miolika-flare.jpg'}
 
 
 # Приложения. Версия здесь запасная: на сайте её заменяет последняя с GitHub.
@@ -149,14 +152,25 @@ def icon(name, cls=''):
 used_icons = set()
 
 
+@lru_cache(maxsize=None)
+def icon_content(name):
+    svg = (SITE / 'icons' / f'{name}.svg').read_text(encoding='utf-8')
+    # В HTML встраиваем только содержимое значка без служебных метаданных.
+    inner = re.sub(r'^.*?<svg[^>]*>|</svg>\s*$', '', svg, flags=re.S)
+    return re.sub(r'<metadata\b[^>]*>.*?</metadata\s*>', '', inner, flags=re.S).strip()
+
+
 def icon_sprite():
     """Значки из site/icons встраиваются в страницу: без внешних шрифтов и мигания."""
     symbols = []
     for name in sorted(used_icons | {'download', 'open_in_new'}):
-        svg = (SITE / 'icons' / f'{name}.svg').read_text(encoding='utf-8')
-        inner = re.sub(r'^.*?<svg[^>]*>|</svg>\s*$', '', svg, flags=re.S)
+        inner = icon_content(name)
         symbols.append(f'<symbol id="i-{name}" viewBox="0 0 24 24">{inner}</symbol>')
-    return '<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">' + ''.join(symbols) + '</svg>\n'
+    return (
+            '<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" '
+            'style="position:absolute" aria-hidden="true">'
+            + ''.join(symbols) + '</svg>\n'
+    )
 
 
 def home_url(lang):
@@ -181,6 +195,7 @@ def app_schema(app, s, lang):
     }
 
 
+@lru_cache(maxsize=None)
 def load_strings(lang):
     data = json.loads((SITE / 'l10n' / f'app_{lang}.arb').read_text(encoding='utf-8'))
     return {k: v for k, v in data.items() if not k.startswith('@')}
@@ -193,7 +208,6 @@ def img(path, alt='', cls='', size=None, lazy=True):
         attrs += f' width="{size[0]}" height="{size[1]}"'
     if lazy:
         attrs += ' loading="lazy" decoding="async"'
-    # Ссылку назначаем после выбора темы, только для открытой вкладки.
     variants = ''
     if size and size[0] <= 68 and path.endswith('_logo.webp'):
         widths = (68, 136) if path == 'scan_soft_logo.webp' else (48, 96, 144)
@@ -209,33 +223,42 @@ def json_ld(data):
             + json.dumps(data, ensure_ascii=False).replace('</', '<\\/') + '</script>')
 
 
-def preview_url(name):
-    mime = 'image/svg+xml' if name.endswith('.svg') else 'image/webp'
-    data = (SITE / 'previews' / name).read_bytes()
-    return f'data:{mime};base64,' + base64.b64encode(data).decode('ascii')
+@lru_cache(maxsize=None)
+def preview_path(name):
+    version = hashlib.sha256((SITE / 'previews' / name).read_bytes()).hexdigest()[:8]
+    return f'/previews/{name}?v={version}'
 
 
 def render_head(lang, title, description, slug=None, schemas=()):
     page = PAGE[lang]
     url = DOMAIN + page_url(lang, slug)
+    preview_urls = {theme: preview_path(theme + '.svg') for theme in ('dark', 'light')} if not slug else {}
     preload_tag = """
+    var previews = %s;
     var root = document.documentElement;
+    var loadedStudio = '';
     function loadStudio() {
       var theme = root.dataset.theme;
+      var src = '/images/' + theme + '/spong-desk.svg';
+      if (loadedStudio === src) return;
+      loadedStudio = src;
       var pending = 'pending-' + theme;
       root.classList.add(pending);
+      // Начинаем загрузку превью до получения CSS, только для активной темы.
+      var preview = new Image();
+      preview.fetchPriority = 'high';
+      preview.src = previews[theme];
       var image = new Image();
-      image.fetchPriority = 'high';
       image.onload = function () { root.classList.remove(pending); };
-      image.src = '/images/' + theme + '/spong-desk.svg';
+      image.src = src;
     }
     loadStudio();
     new MutationObserver(loadStudio).observe(root, {attributeFilter: ['data-theme']});
-""" if not slug else ''
+""" % json.dumps(preview_urls) if not slug else ''
     previews = '' if slug else f"""
 <style>
-.pending-dark[data-theme="dark"] .hero {{ --studio: url("{preview_url('dark.svg')}"); }}
-.pending-light[data-theme="light"] .hero {{ --studio: url("{preview_url('light.svg')}"); }}
+.pending-dark[data-theme="dark"] .hero {{ --studio: url("{preview_urls['dark']}"); }}
+.pending-light[data-theme="light"] .hero {{ --studio: url("{preview_urls['light']}"); }}
 </style>"""
     return f'''<!DOCTYPE html>
 <html lang="{lang}" data-theme="dark">
@@ -344,7 +367,6 @@ def render_hero(s):
 def render_gallery(app, s):
     shots = app['shots']
     if not shots:
-        # Скриншотов ещё нет: в окне крупно показывается логотип приложения.
         return f'''<div class="gallery">
 <div class="gallery-window">
 <div class="window-bar"><i></i><i></i><i></i>{esc(app['name'])}</div>
@@ -490,8 +512,8 @@ def render_about(s):
 <ul class="steps">{steps}</ul>
 <a class="btn btn-outline" href="#products">{icon('apps')}{esc(s['heroActionProducts'])}</a>
 </div>
-<img class="about-art about-preview" src="{preview_url('pair.webp')}" width="224" height="168" alt="">
-<img class="about-art" src="/images/spong-friends-plush.webp"
+<img class="about-art about-preview" src="{preview_path('pair.webp')}" width="224" height="168" alt="">
+<img class="about-art" src="/images/spong-friends-plush-960.webp"
      onload="this.previousElementSibling.hidden = true" onerror="this.hidden = true"
      srcset="/images/spong-friends-plush-384.webp 384w, /images/spong-friends-plush-576.webp 576w,
              /images/spong-friends-plush-768.webp 768w, /images/spong-friends-plush-960.webp 960w,
@@ -564,13 +586,13 @@ def render_partners(s):
 <span><strong>{esc(s['partnerScanSoftName'])}</strong><span class="partner-site">scan-soft.ru</span><span>{esc(s['partnerScanSoftDescription'])}</span></span>
 </a>
 <a class="partner-card" href="https://vk.ru/gorlitsasnz" target="_blank" rel="noopener">
-<img class="gorlitsa-logo" src="/images/gorlitsa.png"
-     srcset="/images/gorlitsa-120.webp 120w, /images/gorlitsa-240.webp 240w, /images/gorlitsa-360.webp 360w, /images/gorlitsa.png 694w" sizes="120px" alt="" width="68" height="68" loading="lazy" decoding="async">
+<img class="gorlitsa-logo" src="/images/gorlitsa-120.webp"
+     srcset="/images/gorlitsa-120.webp 120w, /images/gorlitsa-240.webp 240w, /images/gorlitsa-360.webp 360w" sizes="120px" alt="" width="68" height="68" loading="lazy" decoding="async">
 <span><strong>{esc(s['partnerGorlitsaName'])}</strong><span class="partner-site">vk.ru/gorlitsasnz</span><span>{esc(s['partnerGorlitsaDescription'])}</span></span>
 </a>
 <a class="partner-card" href="https://vk.ru/miolika_flare" target="_blank" rel="noopener">
-<img class="miolika-logo" src="/images/miolika-flare.jpg"
-     srcset="/images/miolika-flare-68.webp 68w, /images/miolika-flare-136.webp 136w, /images/miolika-flare-204.webp 204w, /images/miolika-flare-272.webp 272w, /images/miolika-flare.jpg 500w" sizes="68px" alt="" width="68" height="68" loading="lazy" decoding="async">
+<img class="miolika-logo" src="/images/miolika-flare-68.webp"
+     srcset="/images/miolika-flare-68.webp 68w, /images/miolika-flare-136.webp 136w, /images/miolika-flare-204.webp 204w, /images/miolika-flare-272.webp 272w" sizes="68px" alt="" width="68" height="68" loading="lazy" decoding="async">
 <span><strong>{esc(s['partnerMiolikaName'])}</strong><span class="partner-site">vk.ru/miolika_flare</span><span>{esc(s['partnerMiolikaDescription'])}</span></span>
 </a>
 </div>
@@ -687,8 +709,17 @@ def build():
 
     src = SITE / 'src'
     for item in src.iterdir():
+        if item.name in SRC_EXCLUDE:
+            continue
         target = OUT / item.name
-        shutil.copytree(item, target) if item.is_dir() else shutil.copy2(item, target)
+        if item.is_dir():
+            shutil.copytree(item, target, ignore=shutil.ignore_patterns(*SRC_EXCLUDE))
+        else:
+            shutil.copy2(item, target)
+
+    previews_dir = SITE / 'previews'
+    if previews_dir.is_dir():
+        shutil.copytree(previews_dir, OUT / 'previews')
 
     pages = [None] + [app['slug'] for app in APPS]
     for lang in ('ru', 'en'):
